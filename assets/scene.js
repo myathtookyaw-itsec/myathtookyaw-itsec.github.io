@@ -440,6 +440,7 @@ export function createScene(canvas, onFailure, reduced) {
     requestFrame();
   }
   window.addEventListener('pointermove',e=>{
+    if (!active || lost || document.hidden) return;
     if (gesture?.id===e.pointerId) moveGesture(e);
     if (e.target===canvas && !gesture?.dragging && e.pointerType!=='touch' && fine.matches && !phone.matches) {
       hitPoint={x:e.clientX,y:e.clientY};

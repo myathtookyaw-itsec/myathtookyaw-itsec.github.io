@@ -20,12 +20,82 @@
 body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:var(--ink);z-index:-1}.top{color:white;display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #426064;padding-block:1.15rem;background:var(--ink)}.top a{color:inherit;text-decoration:none}.top nav{display:flex;flex-wrap:wrap;gap:clamp(.8rem,3vw,2.5rem);font-size:.94rem}.top a:hover{text-decoration:underline}.me{display:inline-flex;align-items:center;gap:.65rem;letter-spacing:-.03em}.me:before{content:"";width:1em;height:1em;background:var(--signal);border:4px solid #1a3d40;outline:2px solid #79b6ae;border-radius:50%}
 .hero{background:var(--ink);color:#f4f8f5}.hero-grid{padding-block:clamp(3rem,6vw,6rem);display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:clamp(1rem,3vw,3rem)}h1{font-size:clamp(2.75rem,5.5vw,4.75rem);letter-spacing:-.067em}.mm{display:block;font:400 clamp(1.5rem,2.6vw,2rem)/1.95 "Noto Sans Myanmar","Myanmar Text",sans-serif;color:#98d4ca;letter-spacing:normal;margin-top:.1em}.lede{font-size:clamp(1.06rem,1.35vw,1.16rem);color:#e2ece9;margin:1.3rem 0;max-width:57ch}.now{font-size:.94rem;color:#bce2d9;display:flex;align-items:center;gap:.65rem}.dot{width:.6rem;height:.6rem;background:#86cbbd;border-radius:50%}.actions,.links{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.55rem}.btn{font-weight:800;font-size:1rem;border-radius:.4rem;padding:.65rem 1.1rem;display:inline-flex;align-items:center;gap:.55rem;text-decoration:none;border:1px solid #6f8989}.primary{background:var(--signal);color:var(--ink);border-color:var(--signal)}.secondary{color:white}.btn:hover{box-shadow:inset 0 0 0 2px currentColor}.btn:active{transform:translateY(2px)}
 #work .wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr);gap:clamp(2rem,7vw,6rem);align-items:start}#work h2{position:sticky;top:2rem;max-width:14ch}.route,.branch,.projects,.certs,.links{list-style:none;padding:0}.route{position:relative;--progress:1}.route:before,.route:after{content:"";position:absolute;top:.65rem;left:7px;width:2px;height:var(--track,100%);background:var(--line)}.route:after{background:var(--teal);transform:scaleY(var(--progress));transform-origin:top}.stop{position:relative;padding:0 0 2.5rem 2.2rem}.stop:last-child{padding-bottom:0}.stop:before,.branch li:before{content:"";position:absolute;z-index:1;width:12px;height:12px;background:var(--paper);border:2px solid var(--teal);border-radius:50%;left:0;top:.2rem}.lit:before{background:var(--teal);box-shadow:inset 0 0 0 2px white}.current:before{border-color:#895900;background:var(--signal);box-shadow:0 0 0 3px #f6dba5}.when,.tag,.role,.who,.stack,.muted,.certs span{color:var(--muted)}.when,.tag,.role,.who,.stack{font-size:.95rem}.when,.tag{font-weight:600}.stop h3{margin:.2rem 0}.role,.who{display:block;margin:.25em 0 .8em}.plain{padding-left:1.15em}.plain li{padding-left:.2em;margin:.45em 0}.plain li::marker{color:var(--teal)}.scope{margin-bottom:1rem}.branch{position:relative;margin-top:1.5rem;border-left:2px solid #5a7f80}.branch:before{content:"";position:absolute;border-top:2px solid #5a7f80;width:1.7rem;left:-1.7rem;top:0;transform:rotate(35deg);transform-origin:right}.branch li{position:relative;padding:0 0 1.25rem 1.5rem}.branch li:before{width:8px;height:8px;left:-7px;top:.5rem}.branch li:last-child{padding-bottom:0}mark.todo{background:#ffe6a1;color:#493100;padding:0 .13em;border-radius:2px}
-#projects,#certs{background:#e7efeb}.intro{max-width:64ch;margin-bottom:2rem}.flagship{background:#fcfdfb;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:.65rem;padding:clamp(1.2rem,4vw,3rem);display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(1.6rem,5vw,5rem);transform:perspective(1400px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .24s ease-out}.flagship h3{font-size:2.15rem}.url{margin:.35rem 0 1.4rem}.preview{display:block;width:100%;height:auto;border-radius:.35rem;margin-bottom:1.1rem}.ferry{offset-path:path('M-8 112 H52 Q65 112 74 101 L118 53 Q128 42 142 42 H192 Q204 42 213 53 L232 75 Q243 86 257 86 H328');offset-distance:49%}.facts{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;font-size:1rem}.projects>li,.skills>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(1rem,4vw,4rem);border-bottom:1px solid var(--line);padding:1.8rem 0}.projects{margin-top:1.25rem}.stack{margin-top:1rem}.skills dt{color:var(--teal);font-size:1.2rem}.two{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(2.5rem,7vw,6rem)}.certs li{padding:.8rem 0;border-bottom:1px solid var(--line)}.certs span{display:block;font-size:1rem}.contact,footer{background:var(--ink);color:#e8f1ed}.contact a{color:#9adad0}.big{font-size:clamp(1.25rem,4vw,2.8rem);font-weight:600;overflow-wrap:anywhere}.links{gap:1rem 2rem}footer.wrap{width:100%;padding:1rem max(calc((100% - 1160px)/2),4.5vw);border-top:1px solid #456063;color:#bdd2ce;font-size:.9rem}
+#projects,#certs{background:#e7efeb}.intro{max-width:64ch;margin-bottom:2rem}.flagship{background:#fcfdfb;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:.65rem;padding:clamp(1.2rem,4vw,3rem);display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(1.6rem,5vw,5rem);transform:perspective(1400px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .24s ease-out}.flagship h3{font-size:2.15rem}.url{margin:.35rem 0 1.4rem}.facts{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;font-size:1rem}.projects>li,.skills>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(1rem,4vw,4rem);border-bottom:1px solid var(--line);padding:1.8rem 0}.projects{margin-top:1.25rem}.stack{margin-top:1rem}.skills dt{color:var(--teal);font-size:1.2rem}.two{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(2.5rem,7vw,6rem)}.certs li{padding:.8rem 0;border-bottom:1px solid var(--line)}.certs span{display:block;font-size:1rem}.contact,footer{background:var(--ink);color:#e8f1ed}.contact a{color:#9adad0}.big{font-size:clamp(1.25rem,4vw,2.8rem);font-weight:600;overflow-wrap:anywhere}.links{gap:1rem 2rem}footer.wrap{width:100%;padding:1rem max(calc((100% - 1160px)/2),4.5vw);border-top:1px solid #456063;color:#bdd2ce;font-size:.9rem}
+.flagship > div { min-width: 0; }
+.mf-demo {
+  --mf-yellow: #ffd331;
+  --mf-black: #1b1c19;
+  margin-bottom: 1.25rem;
+  border-radius: .6rem;
+  overflow: hidden;
+  background: var(--mf-black);
+  color: white;
+  line-height: 1.2;
+}
+.mf-stage {
+  display: grid;
+  place-items: center;
+  padding: 18px 10px;
+  background-color: #eee7cd;
+  background-image: repeating-linear-gradient(145deg, transparent 0 27px, #cfc6a955 27px 28px, transparent 28px 57px),
+    repeating-linear-gradient(55deg, transparent 0 42px, #cfc6a955 42px 44px, transparent 44px 79px);
+}
+.mf-phone {
+  display: block;
+  width: min(100%, 232px);
+  height: auto;
+  border: 5px solid #242520;
+  border-radius: 23px;
+  background: #fffdf5;
+  box-shadow: 0 0 0 1px #726f61, 0 6px 0 -2px #a89f80, 0 12px 18px -9px #665f44;
+  overflow: hidden;
+  font-family: Overpass, "Segoe UI", "Myanmar Text", sans-serif;
+}
+.mf-controls { padding: 8px 12px 12px; }
+.mf-transport { display: flex; align-items: center; gap: 10px; }
+.mf-demo button {
+  font: 600 .81rem/1.1 Overpass, "Segoe UI", sans-serif;
+  color: #ecece4;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.mf-toggle { width: 32px; height: 32px; display: grid; place-items: center; flex: none; }
+.mf-toggle svg { width: 15px; height: 15px; fill: currentColor; }
+.mf-time { color: #e4e2d7; font: 600 .7rem/1 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mf-scrub {
+  appearance: none; min-width: 0; flex: 1; height: 28px; margin: 0;
+  cursor: pointer; background: transparent; touch-action: pan-y;
+}
+.mf-scrub::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--mf-yellow) var(--played), #808079 var(--played)); }
+.mf-scrub::-webkit-slider-thumb { appearance: none; margin-top: -5px; width: 13px; height: 13px; background: var(--mf-yellow); border: 2px solid #252620; border-radius: 50%; }
+.mf-scrub::-moz-range-track { height: 3px; border-radius: 2px; background: #808079; }
+.mf-scrub::-moz-range-progress { height: 3px; background: var(--mf-yellow); }
+.mf-scrub::-moz-range-thumb { width: 10px; height: 10px; background: var(--mf-yellow); border: 2px solid #252620; border-radius: 50%; }
+.mf-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.mf-steps button {
+  position: relative; min-height: 30px; padding: 4px 2px; border: 1px solid #5e6058; border-radius: 4px; overflow: hidden;
+}
+.mf-steps button:hover { border-color: white; }
+.mf-steps [aria-current="step"] { background: #ffdf69; border-color: #ffdf69; color: var(--mf-black); }
+.mf-steps [aria-current="step"]::after {
+  content: ""; position: absolute; height: 3px; inset: auto 0 0; background: #6a4e00;
+  transform: scaleX(var(--step-progress)); transform-origin: left;
+}
+.mf-demo:focus-visible { outline: 3px solid #006669; outline-offset: 4px; }
+.mf-demo :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.mf-controls:empty { height: 117px; }
+.mf-demo:not([data-ready]) .mf-controls { visibility: hidden; }
+
 @media(max-width:760px){.hero-grid,#work .wrap,.flagship,.two{grid-template-columns:1fr}.hero-grid{gap:1.8rem}.art{width:min(100%,520px);margin:auto}.portrait{max-width:280px}#work h2{position:static;max-width:24ch;margin:0}.top{flex-wrap:wrap}.top nav{gap:1rem}.projects>li,.skills>div{grid-template-columns:1fr;gap:.5rem}.who{margin-bottom:0}.hero-grid{padding-bottom:1.75rem}.facts{grid-template-columns:auto minmax(0,1fr)}}
 
 
-.art{min-width:0;position:relative;isolation:isolate;perspective:950px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center}
-.hero{overflow:clip;background:radial-gradient(ellipse at 67% 53%,#183940 0%,#10282e 35%,#0b2026 72%,#091b20 100%)}
+.art{min-width:0;position:relative;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center}
+.hero{position:relative;isolation:isolate;overflow:clip;background:#000}
+.fluid,.cables{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.fluid{z-index:0}.cables{z-index:2;opacity:0;transition:opacity .22s ease-out}.cables.tracking{opacity:1}
+.hero .copy,.hero .portrait,.hero .terminal{z-index:3}
+.net-steps{padding-inline-start:1.5rem;max-width:70ch}.net-steps li+li{margin-top:1.15rem}.net-steps h3{margin-bottom:.25rem}
 .hero-grid{width:min(1510px,calc(100% - clamp(2rem,7vw,8rem)));grid-template-columns:minmax(0,.85fr) minmax(0,1.85fr);gap:clamp(.6rem,1.8vw,2rem);padding-block:clamp(3.5rem,6.8vw,7rem)}
 .copy{position:relative;z-index:1}.copy h1{max-width:10ch;font-size:clamp(3.1rem,5.2vw,5.8rem);line-height:1.02;letter-spacing:-.063em}
 .assembly{position:relative;grid-area:1/1/3/2;align-self:center;min-width:0;aspect-ratio:1.08;isolation:isolate}
@@ -42,7 +112,7 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
 .gpu .circuit{visibility:hidden}
 .device-label{position:absolute;z-index:2;pointer-events:none;white-space:nowrap;color:#f3faf6;background:#0a2028f5;border:1px solid #69aaa5;border-radius:.28rem;padding:.28rem .55rem;font:600 .76rem/1.4 Overpass,"Segoe UI",sans-serif;box-shadow:0 4px 15px #020b0e66}
 .device-label[hidden]{display:none}
-.portrait{grid-area:1/2;align-self:end;justify-self:end;width:100%;max-width:340px;padding:clamp(4px,.48vw,7px);background:linear-gradient(135deg,#487675,#112c33 40%,#25484d);border:1px solid #74a9a3;border-radius:.52rem;box-shadow:0 2px 0 #192c30,0 4px 0 #08171b,0 18px 36px -12px #010c10bc;transform:rotateY(var(--ay,0deg)) rotateX(var(--ax,0deg));transition:transform .3s ease-out}
+.portrait{grid-area:1/2;align-self:end;justify-self:end;width:100%;max-width:340px;padding:clamp(4px,.48vw,7px);background:linear-gradient(135deg,#487675,#112c33 40%,#25484d);border:1px solid #74a9a3;border-radius:.52rem;box-shadow:0 2px 0 #192c30,0 4px 0 #08171b,0 18px 36px -12px #010c10bc;transform:perspective(950px) rotateY(var(--ay,0deg)) rotateX(var(--ax,0deg));transition:transform .3s ease-out}
 .portrait img{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:.19rem}
 .terminal{position:relative;grid-area:2/2;align-self:start;justify-self:end;margin:clamp(.95rem,1.5vw,1.5rem) 0 0;width:min(132%,calc(44ch + 2rem));z-index:1;padding:.7rem .95rem .85rem;background:linear-gradient(135deg,#234047ed,#0d2229ef 45%,#0a1d23f5);border:1px solid #537271;border-top-color:#89afa9;border-radius:.45rem;box-shadow:0 3px 0 #081b20,0 13px 25px -12px #020d11c9;color:#f0f7f3;font:clamp(13px,.94vw,14px)/1.45 Consolas,monospace;transform:perspective(900px) rotateX(var(--ax,0deg)) rotateY(var(--ay,0deg));transition:transform .3s ease-out;pointer-events:none}
 .terminal{backdrop-filter:blur(7px);transform-origin:85% 10%}.terminal:empty{visibility:hidden}.terminal:empty:after{content:"";display:block;height:8.7em}.terminal:before{content:"";display:block;height:3px;width:16px;margin:0 0 .5rem;background:linear-gradient(to right,#f0b84a 0 27%,transparent 27% 40%,#82bbb3 40% 100%);border-radius:2px}
@@ -60,7 +130,7 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
  .assembly{grid-area:3/1;width:100%;aspect-ratio:1.34;margin-top:-.25rem}
 }
 
-@media(prefers-reduced-motion:no-preference){@keyframes settle{from{opacity:.45;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes travel{from{offset-distance:0%}to{offset-distance:100%}}.ferry{animation:travel 9s linear infinite}.paused :is(.signal,.wire,.circuit),.gpu .circuit *,.preview:not(.running) .ferry{animation-play-state:paused}.revealed{animation:settle .4s var(--delay,0ms) ease-out backwards}.btn{transition:transform .15s,box-shadow .15s}}
+@media(prefers-reduced-motion:no-preference){@keyframes settle{from{opacity:.45;transform:translateY(12px)}to{opacity:1;transform:none}}.paused :is(.signal,.wire,.circuit),.gpu .circuit *{animation-play-state:paused}.revealed{animation:settle .4s var(--delay,0ms) ease-out backwards}.btn{transition:transform .15s,box-shadow .15s}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.flagship,.btn:active{transform:none}}
 </style>
 <script type="importmap">{"imports":{"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
@@ -70,6 +140,7 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
   <a class="me" href="#">Myat Htoo Kyaw</a>
   <nav aria-label="Sections">
     <a href="#work">Work</a>
+    <a href="#network">Network</a>
     <a href="#projects">Projects</a>
     <a href="#skills">Skills</a>
     <a href="#contact">Contact</a>
@@ -77,7 +148,7 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
 </header>
 
 <main>
-  <div class="hero"><div class="wrap hero-grid"><div class="copy">
+  <div class="hero"><canvas class="fluid" aria-hidden="true"></canvas><canvas class="cables" aria-hidden="true"></canvas><div class="wrap hero-grid"><div class="copy">
     <h1>Myat Htoo Kyaw</h1>
     <p class="lede">IT and security specialist in Yangon with nine years of hands-on experience. I run and secure the systems a business depends on, from networks and endpoints to Microsoft&nbsp;365, ERP and cloud, and I build the software it's missing.</p>
     <p class="now"><span class="dot" aria-hidden="true"></span>Now: IT Specialist at ICG Company</p>
@@ -163,6 +234,21 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
     </div>
   </section>
 
+  <section id="network">
+    <div class="wrap">
+      <h2>How a request gets through a network I run</h2>
+      <p class="intro">An illustrated walk through the kind of office network I build and look after. Pick a step or let it play.</p>
+      <ol class="net-steps">
+        <li><h3>Three internet links</h3><p>Traffic arrives over three separate internet providers. If one link drops, the router moves traffic to the others automatically.</p></li>
+        <li><h3>Edge router</h3><p>The edge router balances the three links and filters what comes in.</p></li>
+        <li><h3>Core PoE switch</h3><p>A 26-port PoE switch powers the access points and cameras over network cable and keeps groups of devices on separate VLANs.</p></li>
+        <li><h3>Wi-Fi</h3><p>Eleven access points carry the office Wi-Fi.</p></li>
+        <li><h3>Cameras and doors</h3><p>IP cameras record to the NVR, and door readers decide who gets in. I install these ELV systems for clients too.</p></li>
+        <li><h3>Endpoints</h3><p>Every company computer reports to NinjaOne for patching, inventory and remote support.</p></li>
+      </ol>
+    </div>
+  </section>
+
   <section id="projects">
     <div class="wrap">
       <h2>Projects</h2>
@@ -182,7 +268,35 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
           </ul>
         </div>
         <div>
-          <svg class="preview" viewBox="0 0 320 145" aria-hidden="true" fill="none"><defs><pattern id="blocks" width="35" height="29" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)"><rect x="3" y="3" width="29" height="23" rx="3" fill="#245055"/></pattern></defs><rect width="320" height="145" fill="#193e42"/><rect width="320" height="145" fill="url(#blocks)"/><path d="M200 -20 Q112 20 159 76 T112 162" stroke="#398080" stroke-width="23"/><path d="M-8 112 H52 Q65 112 74 101 L118 53 Q128 42 142 42 H192 Q204 42 213 53 L232 75 Q243 86 257 86 H328" stroke="#f0b84a" stroke-width="4"/><g stroke="#f0b84a" fill="#193e42" stroke-width="3"><circle cx="52" cy="112" r="5"/><circle cx="145" cy="42" r="5"/><circle cx="257" cy="86" r="5"/></g><circle class="ferry" r="6" fill="white" stroke="#126063" stroke-width="2"/></svg>
+          <div class="mf-demo" role="group" aria-label="Animated demo of the MyFerry app: a manager sets a route, the driver starts the trip, riders get a ferry-near alert, seat check-in and trip report.">
+            <div class="mf-stage" aria-hidden="true">
+              <svg class="mf-phone" viewBox="0 0 240 326" width="240" height="326" aria-hidden="true" focusable="false">
+                <defs>
+                  <pattern id="mf-blocks" width="41" height="35" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+                    <rect width="41" height="35" fill="#fcfaf0"/>
+                    <rect x="2" y="2" width="36" height="29" rx="3" fill="#deded1"/>
+                    <path d="M6 6h12v12H6z M21 8h12v17H21z" fill="#d1d3c4"/>
+                  </pattern>
+                  <clipPath id="mf-map-clip"><rect width="240" height="120"/></clipPath>
+                  <g id="mf-map" clip-path="url(#mf-map-clip)">
+                    <rect width="240" height="120" fill="url(#mf-blocks)"/>
+                    <path d="M173 -18Q123 19 161 58T150 138" fill="none" stroke="#a8d4d1" stroke-width="19"/>
+                    <path d="M-8 102L59 76 108 73 141 43 204 33 249 9" fill="none" stroke="#fffef9" stroke-width="13"/>
+                    <path id="mf-route" d="M25 89L59 76 108 73 141 43 204 33" fill="none" stroke="#282b24" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+                    <path d="M25 89L59 76 108 73 141 43 204 33" fill="none" stroke="#ffd331" stroke-width="3" stroke-linejoin="round"/>
+                    <g fill="#fffdf5" stroke="#20221e" stroke-width="2.5"><circle cx="25" cy="89" r="4"/><circle cx="108" cy="73" r="4"/><circle cx="204" cy="33" r="4"/></g>
+                  </g>
+                </defs>
+                <rect width="240" height="43" fill="#1b1c19"/>
+                <g fill="#ffd331"><rect x="14" y="14" width="17" height="16" rx="4"/><path d="M18 27v4m9-4v4" stroke="#ffd331" stroke-width="2"/></g>
+                <path d="M17 17h11v6H17z" fill="#252620"/>
+                <g class="mf-header"></g>
+                <g class="mf-screen"><use href="#mf-map" y="100"/></g>
+                <rect x="94" y="317" width="52" height="3" rx="1.5" fill="#a5a69b"/>
+              </svg>
+            </div>
+            <div class="mf-controls"></div>
+          </div>
           <dl class="facts">
             <dt>Live</dt><dd>Web app at myferry.app since November 2026</dd>
             <dt>Android</dt><dd>In Google Play closed testing</dd>
@@ -308,5 +422,6 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
 
 <footer class="wrap">Last updated November 2026.</footer>
 <script defer src="assets/site.js"></script>
+<script defer src="assets/myferry-demo.js"></script>
 </body>
 </html>

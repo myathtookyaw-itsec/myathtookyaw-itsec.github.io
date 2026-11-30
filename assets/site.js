@@ -7,9 +7,8 @@
   const connection = navigator.connection;
   const route = document.querySelector('.route');
   const stops = [...route.children];
-  const preview = document.querySelector('.preview');
   const flagship = document.querySelector('.flagship');
-  let visible = false, previewVisible = false, loading = false, queued = false;
+  let visible = false, loading = false, queued = false;
   let scene, scroll = 0, heroX = 0, heroY = 0;
   const clamp = n => Math.max(0, Math.min(1,n));
   const allowed = () => !connection?.saveData &&
@@ -90,10 +89,59 @@
     art.classList.remove('gpu');
     syncTerminal();
   }
+  // The rack has its own observer: on phones it can be below the fold
+  // while the top of the hero is already visible.
+  let heroVisible = false, painted = false, lastPointer = null;
+  const effectsAllowed = () => heroVisible && !document.hidden && allowed() && !reduced.matches;
+  function effectLayer(selector, load, enabled) {
+    const layer = hero.querySelector(selector);
+    let controller, attempted = false;
+    function update() {
+      const run = painted && effectsAllowed() && enabled();
+      layer.style.visibility = run ? '' : 'hidden';
+      controller?.activate(run);
+      if (!run || attempted) return;
+      attempted = true;
+      load().then(create => {
+        if (!effectsAllowed() || !enabled()) { attempted = false; return; }
+        controller = create(layer,compact);
+        controller?.activate(true);
+        if (lastPointer) routePointer(lastPointer);
+      }).catch(() => { layer.style.visibility = 'hidden'; });
+    }
+    return {update, get current() { return controller; }};
+  }
+  const fluid = effectLayer('.fluid', () => import('./fluid.js').then(m => m.createFluid), () => true);
+  const cables = effectLayer('.cables', () => import('./cables.js').then(m => m.createCables), () => fine.matches);
+  function routePointer(point, stir = true) {
+    const rect = hero.getBoundingClientRect();
+    const x = point.x-rect.left, y = point.y-rect.top;
+    if (x<0 || x>rect.width || y<0 || y>rect.height) { leaveHero(); return; }
+    if (stir) fluid.current?.pointer(x/rect.width,y/rect.height);
+    if (point.touch) cables.current?.leave();
+    else cables.current?.pointer(x,y);
+  }
+  function leaveHero() {
+    lastPointer = null;
+    cables.current?.leave();
+  }
+  function moveInHero(event) {
+    if (!effectsAllowed() || !event.isPrimary) return;
+    lastPointer = {x:event.clientX, y:event.clientY, touch:event.pointerType==='touch'};
+    routePointer(lastPointer);
+  }
+  for (const type of ['pointerenter','pointermove']) hero.addEventListener(type,moveInHero,{passive:true});
+  for (const type of ['pointerleave','pointercancel']) hero.addEventListener(type,leaveHero);
+  window.addEventListener('blur',leaveHero);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    painted = true;
+    fluid.update(); cables.update();
+  }));
   function sync() {
+    if (!effectsAllowed()) leaveHero();
+    fluid.update(); cables.update();
     syncTerminal();
     hero.classList.toggle('paused', !active());
-    preview.classList.toggle('running', previewVisible && !document.hidden && !reduced.matches);
     if (reduced.matches || !fine.matches || !allowed()) {
       heroX = heroY = 0;
       for (const [element, props] of [[flagship,['--rx','--ry']], [art,['--ax','--ay']]]) {
@@ -144,6 +192,7 @@
   });
   function measure() {
     pending = false;
+    if (lastPointer && effectsAllowed()) routePointer(lastPointer,false);
     // On stacked layouts the equipment enters well after the introduction.
     const rect = (compact.matches ? canvas : hero).getBoundingClientRect();
     scroll = clamp(-rect.top/Math.max(1,rect.height*.72));
@@ -163,9 +212,9 @@
   if ('ResizeObserver' in window) new ResizeObserver(queueMeasure).observe(route);
   measure();
   if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { heroVisible=entry.isIntersecting; sync(); }).observe(hero);
     new IntersectionObserver(([entry]) => { visible=entry.isIntersecting; sync(); }).observe(canvas);
     new IntersectionObserver(([entry]) => { terminalVisible=entry.isIntersecting; syncTerminal(); }).observe(terminal);
-    new IntersectionObserver(([entry]) => { previewVisible=entry.isIntersecting; sync(); }).observe(preview);
     const reveal = new IntersectionObserver(entries => {
       let i=0;
       for (const entry of entries) {
