@@ -12,7 +12,7 @@
   let visible = false, previewVisible = false, loading = false, queued = false;
   let scene, scroll = 0, heroX = 0, heroY = 0;
   const clamp = n => Math.max(0, Math.min(1,n));
-  const allowed = () => !reduced.matches && !connection?.saveData &&
+  const allowed = () => !connection?.saveData &&
     !['slow-2g','2g'].includes(connection?.effectiveType);
   const active = () => visible && !document.hidden;
 
@@ -73,7 +73,7 @@
   let staticTerminal = true;
   function syncTerminal() {
     clearTimeout(timer);
-    if (!allowed() || loadFailed || contextLost || !scene) {
+    if (reduced.matches || !allowed() || loadFailed || contextLost || !scene) {
       staticTerminal=true;
       finished();
     } else if (terminalVisible && !document.hidden) {
@@ -111,7 +111,7 @@
       try {
         const {createScene} = await import('./scene.js');
         if (!active() || !allowed()) return;
-        scene = createScene(canvas,fallback);
+        scene = createScene(canvas,fallback,reduced);
         scene.scroll(scroll);
         sync();
       } catch {

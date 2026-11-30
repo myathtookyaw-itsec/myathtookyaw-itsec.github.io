@@ -74,7 +74,7 @@ function makeBloom(renderer, scene, camera) {
   };
 }
 
-export function createScene(canvas, onFailure) {
+export function createScene(canvas, onFailure, reduced) {
   const art = canvas.closest('.art');
   const label = canvas.parentElement.querySelector('.device-label');
   const phone = matchMedia('(max-width: 760px)');
@@ -318,8 +318,14 @@ export function createScene(canvas, onFailure) {
   const ray=new THREE.Raycaster(), pointer=new THREE.Vector2();
   const lampColor=new THREE.Color(), tracerColor=new THREE.Color();
   let hover=null, hitPoint=null, active=false, lost=false, frame=0, previous=null;
-  let time=returning() ? INTRO : 0, recorded=time>=INTRO;
+  let time=reduced.matches || returning() ? INTRO : 0, recorded=time>=INTRO;
   let aimX=0, aimY=0, orbitX=0, orbitY=0, scroll=0, arc=0, distance=380;
+  const pitchLimit=THREE.MathUtils.degToRad(25);
+  const hintKey='operations-core:turned';
+  try { art.classList.toggle('turned',sessionStorage.getItem(hintKey)==='1'); } catch {}
+  rig.rotation.order='YXZ';
+  let gesture=null, yawSpeed=0, pitchSpeed=0, releasedAt=-Infinity;
+  let pinned=null, pinTimer=0, suppressClick=false;
   let useBloom=false, bloomFailed=false, slowPhone=false, slowFrames=0;
   function resize() {
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -335,32 +341,156 @@ export function createScene(canvas, onFailure) {
       bloom.size(canvas.width,canvas.height);
     }
     for(const d of devices) d.group.visible=!phone.matches || !d.optional;
+    requestFrame();
   }
-  function clearHover() {
-    hover=null;
-    hitPoint=null;
-    label.hidden=true;
+  function requestFrame() {
+    if (active && !lost && !document.hidden && !frame) frame=requestAnimationFrame(render);
   }
-  function pick() {
-    if (!hitPoint || phone.matches || !fine.matches || time<INTRO) { hover=null; label.hidden=true; return; }
-    const rect=canvas.getBoundingClientRect();
-    const x=hitPoint.x-rect.left,y=hitPoint.y-rect.top;
+  function clearPin() {
+    clearTimeout(pinTimer);
+    pinned=null;
+  }
+  const pickables=devices.map(d=>d.group);
+  const anchor=V(0,0,0);
+  function deviceAt(x,y,rect) {
     pointer.set(2*x/rect.width-1,1-2*y/rect.height);
     ray.setFromCamera(pointer,camera);
-    const hit=ray.intersectObjects(devices.filter(d=>d.group.visible).map(d=>d.group),true)[0];
-    let object=hit?.object;
-    while(object && object.parent!==rig) object=object.parent;
-    hover=devices.find(d=>d.group===object);
-    label.hidden=!hover;
-    if (!hover) return;
+    const hit=ray.intersectObjects(pickables.filter(group=>group.visible),true)[0];
+    if (!hit) return null;
+    let group=hit.object;
+    while (group.parent!==rig) group=group.parent;
+    return {device:devices.find(d=>d.group===group), point:group.worldToLocal(hit.point)};
+  }
+  function pick() {
+    hover=null;
+    if (gesture?.dragging || (!hitPoint && !pinned)) { label.hidden=true; return; }
+    const rect=canvas.getBoundingClientRect();
+    let x,y;
+    if (pinned && pinned.device.group.visible) {
+      hover=pinned.device;
+      anchor.copy(pinned.point).applyMatrix4(hover.group.matrixWorld).project(camera);
+      x=(1+anchor.x)*rect.width/2;
+      y=(1-anchor.y)*rect.height/2;
+    } else if (hitPoint && !phone.matches && fine.matches && time>=INTRO) {
+      x=hitPoint.x-rect.left;
+      y=hitPoint.y-rect.top;
+      hover=deviceAt(x,y,rect)?.device;
+    }
+    if (!hover) { label.hidden=true; return; }
     if (label.textContent!==hover.name) label.textContent=hover.name;
+    label.hidden=false;
     label.style.left=clamp(x+12,4,rect.width-label.offsetWidth-4)+'px';
     label.style.top=clamp(y-32,4,rect.height-label.offsetHeight-4)+'px';
   }
-  canvas.addEventListener('pointermove',e=>{
-    if (e.pointerType!=='touch' && fine.matches && !phone.matches) hitPoint={x:e.clientX,y:e.clientY};
+  function endGesture() {
+    if (!gesture) return;
+    const id=gesture.id;
+    gesture=null;
+    canvas.classList.remove('dragging');
+    if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    releasedAt=performance.now();
+  }
+  function cancelGesture() {
+    endGesture();
+    yawSpeed=pitchSpeed=0;
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    if (!active || lost || !art.classList.contains('gpu')) return;
+    if (!e.isPrimary) { cancelGesture(); return; }
+    if (gesture || e.button!==0) return;
+    suppressClick=false;
+    gesture={id:e.pointerId, startX:e.clientX, startY:e.clientY, x:e.clientX, y:e.clientY,
+      time:e.timeStamp, dragging:false, tap:true, touch:e.pointerType==='touch'};
+    yawSpeed=pitchSpeed=0;
+    if (!gesture.touch) canvas.setPointerCapture(e.pointerId);
   });
-  canvas.addEventListener('pointerleave',clearHover);
+  function moveGesture(e) {
+    const g=gesture;
+    const dx=e.clientX-g.x, dy=e.clientY-g.y;
+    if (!dx && !dy) return;
+    if (!g.dragging) {
+      const across=Math.abs(e.clientX-g.startX), down=Math.abs(e.clientY-g.startY);
+      if (Math.hypot(across,down)<4) return;
+      g.tap=false;
+      suppressClick=true;
+      if (g.touch) {
+        if (down>=6 && down>across*1.3) { cancelGesture(); return; }
+        if (across<6 || across<down*1.3) return;
+      }
+      g.dragging=true;
+      canvas.setPointerCapture(g.id);
+      canvas.classList.add('dragging');
+      if (!art.classList.contains('turned')) {
+        art.classList.add('turned');
+        try { sessionStorage.setItem(hintKey,'1'); } catch {}
+      }
+      hitPoint=null;
+      clearPin();
+      label.hidden=true;
+    }
+    const yaw=dx*2*Math.PI/canvas.clientWidth;
+    const pitch=g.touch ? 0 : dy*Math.PI/(2*canvas.clientHeight);
+    const elapsed=clamp((e.timeStamp-g.time)/1000,.008,.10);
+    const weight=1-Math.exp(-elapsed*24);
+    yawSpeed+=(clamp(yaw/elapsed,-9,9)-yawSpeed)*weight;
+    pitchSpeed+=(clamp(pitch/elapsed,-3,3)-pitchSpeed)*weight;
+    rig.rotation.y+=yaw;
+    rig.rotation.x=clamp(rig.rotation.x+pitch,-pitchLimit,pitchLimit);
+    g.x=e.clientX; g.y=e.clientY; g.time=e.timeStamp;
+    requestFrame();
+  }
+  window.addEventListener('pointermove',e=>{
+    if (gesture?.id===e.pointerId) moveGesture(e);
+    if (e.target===canvas && !gesture?.dragging && e.pointerType!=='touch' && fine.matches && !phone.matches) {
+      hitPoint={x:e.clientX,y:e.clientY};
+      requestFrame();
+    }
+  });
+  window.addEventListener('pointerup',e=>{
+    if (gesture?.id!==e.pointerId) return;
+    moveGesture(e);
+    if (!gesture) return;
+    const rect=canvas.getBoundingClientRect();
+    if (gesture.tap) {
+      clearPin();
+      pinned=deviceAt(e.clientX-rect.left,e.clientY-rect.top,rect);
+      if (pinned) pinTimer=setTimeout(()=>{ clearPin(); requestFrame(); },2000);
+    }
+    const coast=reduced.matches ? 0 : Math.exp(-Math.max(0,e.timeStamp-gesture.time)/55);
+    yawSpeed*=coast;
+    pitchSpeed*=coast;
+    endGesture();
+    requestFrame();
+  });
+  canvas.addEventListener('click',e=>{
+    if (suppressClick) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      suppressClick=false;
+    }
+  },true);
+  for (const type of ['pointercancel','lostpointercapture']) canvas.addEventListener(type,e=>{
+    if (gesture?.id===e.pointerId) cancelGesture();
+  });
+  window.addEventListener('blur',cancelGesture);
+  canvas.addEventListener('pointerleave',()=>{ hitPoint=null; requestFrame(); });
+  function turn(dt,now) {
+    if (gesture || reduced.matches) return;
+    if (now-releasedAt<4000) {
+      const decay=Math.exp(-4.5*dt);
+      const travel=(1-decay)/4.5;
+      rig.rotation.y+=yawSpeed*travel;
+      rig.rotation.x=clamp(rig.rotation.x+pitchSpeed*travel,-pitchLimit,pitchLimit);
+      yawSpeed*=decay;
+      pitchSpeed*=decay;
+    } else {
+      // Return by the shortest arc, even after several full revolutions.
+      const angle=rig.rotation.y;
+      const decay=Math.exp(-3.2*dt);
+      rig.rotation.y=Math.atan2(Math.sin(angle),Math.cos(angle))*decay;
+      rig.rotation.x*=decay;
+    }
+  }
   function power() {
     const idle=Math.max(0,time-INTRO);
     const fail=idle%10>=6 && idle%10<8.3;
@@ -410,11 +540,19 @@ export function createScene(canvas, onFailure) {
       if (slowFrames>=12) { slowPhone=true; useBloom=false; }
     }
     previous=now;
-    time+=dt;
+    if (reduced.matches) time=INTRO;
+    else time+=dt;
+    turn(dt,now);
     const follow=1-Math.exp(-dt*7);
-    orbitX+=(aimX-orbitX)*follow;
-    orbitY+=(aimY-orbitY)*follow;
-    arc+=(scroll-arc)*follow;
+    if (reduced.matches) {
+      orbitX=orbitY=arc=0;
+    } else {
+      if (!gesture?.dragging) {
+        orbitX+=(aimX-orbitX)*follow;
+        orbitY+=(aimY-orbitY)*follow;
+      }
+      arc+=(scroll-arc)*follow;
+    }
     const idle=Math.max(0,time-INTRO);
     const dolly=1-smooth(time,0,1.4);
     const elevation=.43+arc*.96-orbitY*.045+.012*Math.sin(idle*.26);
@@ -429,7 +567,7 @@ export function createScene(canvas, onFailure) {
     rig.updateMatrixWorld(true);
     pick();
     for (const d of devices) for (const material of d.trim) {
-      material.emissiveIntensity+=((d===hover ? .94 : 0)-material.emissiveIntensity)*follow;
+      material.emissiveIntensity+=((d===hover ? .94 : 0)-material.emissiveIntensity)*(reduced.matches ? 1 : follow);
     }
     renderer.toneMappingExposure=1.04*(.035+.965*smooth(time,0,1.25));
     if (useBloom) {
@@ -454,16 +592,28 @@ export function createScene(canvas, onFailure) {
       try { sessionStorage.setItem(sessionKey,'1'); } catch {}
       recorded=true;
     }
-    frame=requestAnimationFrame(render);
+    if (!reduced.matches) requestFrame();
   }
   function schedule() {
     cancelAnimationFrame(frame);
+    frame=0;
     previous=null;
-    if(active && !lost && !document.hidden) frame=requestAnimationFrame(render);
-    else { clearHover(); art.classList.remove('gpu'); }
+    if (active && !lost && !document.hidden) requestFrame();
+    else {
+      cancelGesture();
+      clearPin();
+      hover=hitPoint=null;
+      label.hidden=true;
+      art.classList.remove('gpu');
+    }
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault(); lost=true; schedule();});
   canvas.addEventListener('webglcontextrestored',()=>{lost=false; lightStudio(); resize(); schedule();});
+  reduced.addEventListener('change',()=>{
+    yawSpeed=pitchSpeed=0;
+    previous=null;
+    requestFrame();
+  });
   resize();
   new ResizeObserver(resize).observe(canvas.parentElement);
   return {

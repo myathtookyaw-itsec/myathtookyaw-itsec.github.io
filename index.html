@@ -32,7 +32,14 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
 .circuit,.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .circuit{object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 7%,#000 100%)}
 .scene{visibility:hidden;mask-image:linear-gradient(to right,transparent,#000 7%,#000)}
-.gpu .scene{visibility:visible}.gpu .circuit{visibility:hidden}
+.gpu .scene{visibility:visible;cursor:grab;touch-action:pan-y;user-select:none}
+.gpu .scene.dragging{cursor:grabbing}
+.rotate-hint{display:none;position:absolute;bottom:.5rem;left:50%;transform:translateX(-50%);color:#b4cfca;pointer-events:none;white-space:nowrap;font:500 .76rem/1.4 Overpass,"Segoe UI",sans-serif}
+.gpu .rotate-hint{display:block;transition:opacity .3s ease-out}
+.rotate-hint::before{content:attr(data-drag)}
+@media(pointer:coarse){.rotate-hint::before{content:attr(data-swipe)}}
+.gpu.turned .rotate-hint{opacity:0}
+.gpu .circuit{visibility:hidden}
 .device-label{position:absolute;z-index:2;pointer-events:none;white-space:nowrap;color:#f3faf6;background:#0a2028f5;border:1px solid #69aaa5;border-radius:.28rem;padding:.28rem .55rem;font:600 .76rem/1.4 Overpass,"Segoe UI",sans-serif;box-shadow:0 4px 15px #020b0e66}
 .device-label[hidden]{display:none}
 .portrait{grid-area:1/2;align-self:end;justify-self:end;width:100%;max-width:340px;padding:clamp(4px,.48vw,7px);background:linear-gradient(135deg,#487675,#112c33 40%,#25484d);border:1px solid #74a9a3;border-radius:.52rem;box-shadow:0 2px 0 #192c30,0 4px 0 #08171b,0 18px 36px -12px #010c10bc;transform:rotateY(var(--ay,0deg)) rotateX(var(--ax,0deg));transition:transform .3s ease-out}
@@ -52,7 +59,6 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
  .terminal{grid-area:2/1;width:min(100%,calc(44ch + 1.8rem));justify-self:center;margin:0;font-size:12px}.terminal pre,.terminal:empty:after{height:7.25em}
  .assembly{grid-area:3/1;width:100%;aspect-ratio:1.34;margin-top:-.25rem}
 }
-@media(hover:none),(pointer:coarse),(max-width:760px){.device-label{display:none}}
 
 @media(prefers-reduced-motion:no-preference){@keyframes settle{from{opacity:.45;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes travel{from{offset-distance:0%}to{offset-distance:100%}}.ferry{animation:travel 9s linear infinite}.paused :is(.signal,.wire,.circuit),.gpu .circuit *,.preview:not(.running) .ferry{animation-play-state:paused}.revealed{animation:settle .4s var(--delay,0ms) ease-out backwards}.btn{transition:transform .15s,box-shadow .15s}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.flagship,.btn:active{transform:none}}
@@ -79,7 +85,7 @@ body:before{content:"";position:absolute;inset:0 0 auto;height:9rem;background:v
       <a class="btn primary" href="Myat_Htoo_Kyaw_CV.pdf" download>Download CV</a>
       <a class="btn secondary" href="mailto:myathtookyaw.mgr@gmail.com">Email me</a>
     </div>
-  </div><div class="art"><div class="assembly"><img class="circuit" src="assets/operations-core.svg" width="500" height="400" alt="" aria-hidden="true"><canvas class="scene" aria-hidden="true"></canvas><span class="device-label" aria-hidden="true" hidden></span></div>
+  </div><div class="art"><div class="assembly"><img class="circuit" src="assets/operations-core.svg" width="500" height="400" alt="" aria-hidden="true"><canvas class="scene" aria-hidden="true"></canvas><span class="rotate-hint" aria-hidden="true" data-drag="Drag to rotate" data-swipe="Swipe to rotate"></span><span class="device-label" aria-hidden="true" hidden></span></div>
 <div class="portrait"><picture><source type="image/webp" srcset="assets/photo-full-720.webp 720w, assets/photo-full-1200.webp 1200w" sizes="(max-width:560px) min(80vw, 280px), (max-width:760px) 34vw, min(24vw, 340px)"><img src="assets/photo-full-1200.jpg" srcset="assets/photo-full-720.jpg 720w, assets/photo-full-1200.jpg 1200w" sizes="(max-width:560px) min(80vw, 280px), (max-width:760px) 34vw, min(24vw, 340px)" width="1200" height="1200" alt="Myat Htoo Kyaw" fetchpriority="high"></picture></div><div class="terminal" aria-hidden="true"></div></div></div></div>
 
   <section id="work">
