@@ -226,7 +226,7 @@
         reveal.unobserve(entry.target);
       }
     });
-    document.querySelectorAll('section h2,.intro,.flagship,.stop>h3,.branch>li,.projects>li,.skills>div,.certs>li,.contact p,.links,footer').forEach(el => reveal.observe(el));
+    document.querySelectorAll('section h2,.intro,.net-tour,.flagship,.stop>h3,.branch>li,.projects>li,.skills>div,.certs>li,.contact p,.links,footer').forEach(el => reveal.observe(el));
   }
   document.addEventListener('visibilitychange',sync);
   reduced.addEventListener('change',() => { measure(); sync(); });
