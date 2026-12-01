@@ -8,7 +8,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = THREE.MathUtils.clamp;
 const smooth = THREE.MathUtils.smoothstep;
 const teal = 0x46afaa;
-const gold = 0xf0b84a;
+const gold = 0x8bcac2; // pale teal highlight (accent moved from saffron to teal)
 const INTRO = 2.5;
 const sessionKey = 'operations-core:powered';
 
@@ -267,15 +267,15 @@ export function createScene(canvas, onFailure, reduced) {
 
   const paths=[];
   const beadGeometry=new THREE.SphereGeometry(1.55,12,8);
-  const pulse=lumen(0xffe2a6,5.5);
+  const pulse=lumen(0xd8fbf6,5.5);
   const haloMaterial=new THREE.SpriteMaterial({
-    map:radial([[0,'#fff3d3'],[.24,'rgba(250,209,139,.32)'],[1,'transparent']]),
+    map:radial([[0,'#effaf8'],[.24,'rgba(139,202,194,.32)'],[1,'transparent']]),
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
   });
   function cable(points,color,stage,wan=-1,endpoint=null) {
     const curve=new THREE.CatmullRomCurve3(points);
     const segments=phone.matches ? 40 : 64, sides=8;
-    const jacket=surface(color===gold ? 0x966d31 : 0x315d60,.18,.46);
+    const jacket=surface(color===gold ? 0x3d6e74 : 0x315d60,.18,.46);
     const group=new THREE.Group();
     rig.add(group);
     const sleeve=mesh(group,new THREE.TubeGeometry(curve,segments,1.55,sides,false),jacket);

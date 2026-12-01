@@ -7,7 +7,7 @@ export function createCables(canvas, compact) {
   const strands = [
     ['#273034','#475157','#46afaa', 17, 2.6],
     ['#3c4a52','#627077','#46afaa', 20, 2.4],
-    ['#8a6a2a','#ac8745','#f0b84a', 23, 1.9],
+    ['#3d6e74','#5f9298','#d8fbf6', 23, 1.9],
     ['#2f6f70','#598989','#46afaa', 26, 2.8]
   ].map(([body, edge, packet, response, radius],index) => ({
     body, edge, packet, response, radius, index,
