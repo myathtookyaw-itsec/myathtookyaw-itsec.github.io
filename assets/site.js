@@ -66,6 +66,63 @@
     timer=setTimeout(tick,delay);
   }
   finished();
+  // The rack reports what visitors do to it. The terminal narrates the result,
+  // and the caption points to where the real work behind it is described.
+  const controls = art.querySelector('.rack-controls');
+  const caption = controls.querySelector('.rack-caption');
+  const mainRow = controls.querySelector('.rack-main');
+  const attackRow = controls.querySelector('.rack-attacks');
+  const status = art.querySelector('.rack-status');
+  const outcomes = {
+    failover: ['Three-link failover is my day job','#work'],
+    offline: ['How I design networks so this is rare','#network'],
+    ups: ['I size the UPS from measured load','#work'],
+    scan: ['Firewalls and VPNs I have configured','#work'],
+    phish: ['MFA and phishing protection I set up','#work'],
+    rogue: ['How I split a network into VLANs','#network']
+  };
+  function setCaption(text, href) {
+    if (!href) { caption.textContent = text; return; }
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = text+' →';
+    caption.replaceChildren(link);
+  }
+  function showAttacks(open) {
+    attackRow.hidden = !open;
+    mainRow.hidden = open;
+    setCaption(open ? 'Pick your attack' : 'Try to break it');
+    (open ? attackRow : mainRow).querySelector('button:not(:disabled)')?.focus();
+  }
+  function report(prompt, text, state, outcome) {
+    if (text) {
+      const row = line(prompt,text);
+      row.classList.add('event');
+      history.push(row);
+      history.splice(0,Math.max(0,history.length-6));
+      paint();
+      status.textContent = text;
+      if (!staticTerminal && terminalVisible && !document.hidden) {
+        clearTimeout(timer);
+        timer = setTimeout(tick,2600);
+      }
+    }
+    if (outcomes[outcome]) setCaption(...outcomes[outcome]);
+    controls.querySelector('[data-act=unplug]').textContent = state.offline ? 'Plug back in' : 'Unplug a link';
+    const power = controls.querySelector('[data-act=power]');
+    power.textContent = state.power ? 'Restore power' : 'Cut power';
+    power.setAttribute('aria-pressed',state.power);
+    controls.querySelector('[data-act=attack]').disabled = state.offline || state.attacking;
+  }
+  controls.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const {act, attack} = button.dataset;
+    if (attack) { showAttacks(false); scene?.attack?.(attack); }
+    else if (act==='attack') showAttacks(true);
+    else if (act==='back') showAttacks(false);
+    else scene?.[act]?.();
+  });
   if ('ResizeObserver' in window) {
     new ResizeObserver(() => { transcript.scrollTop = transcript.scrollHeight; }).observe(transcript);
   }
@@ -159,7 +216,7 @@
       try {
         const {createScene} = await import('./scene.js');
         if (!active() || !allowed()) return;
-        scene = createScene(canvas,fallback,reduced);
+        scene = createScene(canvas,fallback,reduced,report);
         scene.scroll(scroll);
         sync();
       } catch {
@@ -232,4 +289,13 @@
   reduced.addEventListener('change',() => { measure(); sync(); });
   fine.addEventListener('change',sync);
   connection?.addEventListener('change',sync);
+})();
+
+(() => {
+  document.querySelectorAll('link[data-async]').forEach(link => { link.media = 'all'; });
+  const toTop = document.querySelector('.to-top');
+  const hero = document.querySelector('.hero');
+  if (toTop && hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => { toTop.hidden = entry.isIntersecting; }).observe(hero);
+  }
 })();

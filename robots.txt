@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://myathtookyaw-itsec.github.io/sitemap.xml

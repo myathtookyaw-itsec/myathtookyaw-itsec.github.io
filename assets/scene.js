@@ -74,7 +74,7 @@ function makeBloom(renderer, scene, camera) {
   };
 }
 
-export function createScene(canvas, onFailure, reduced) {
+export function createScene(canvas, onFailure, reduced, emit) {
   const art = canvas.closest('.art');
   const label = canvas.parentElement.querySelector('.device-label');
   const phone = matchMedia('(max-width: 760px)');
@@ -104,10 +104,16 @@ export function createScene(canvas, onFailure, reduced) {
   key.position.set(-120,190,165);
   const rim = new THREE.DirectionalLight(0x76e6dc,2.1);
   rim.position.set(115,85,-140);
-  scene.add(key,rim,new THREE.HemisphereLight(0xdaf2eb,0x32454b,1.05));
+  const sky = new THREE.HemisphereLight(0xdaf2eb,0x32454b,1.05);
+  scene.add(key,rim,sky);
 
-  const surface = (color,metalness,roughness) =>
-    new THREE.MeshStandardMaterial({color,metalness,roughness,envMapIntensity:.83});
+  // Every lit surface is tracked so a mains cut can dim the room without touching the lamps.
+  const mats = [];
+  const surface = (color,metalness,roughness) => {
+    const material = new THREE.MeshStandardMaterial({color,metalness,roughness,envMapIntensity:.83});
+    mats.push(material);
+    return material;
+  };
   const shell = surface(0x354b53,.62,.27), steel = surface(0x899b9c,.82,.32);
   const face = surface(0x41555d,.60,.31), rubber = surface(0x0d1a20,.12,.58);
   const ivory = surface(0xd4e0d7,.25,.32), glass = surface(0x152b34,.68,.13);
@@ -176,8 +182,14 @@ export function createScene(canvas, onFailure, reduced) {
       instances(g,block(6.9,4.1,1.4),rubber,ports.map(x=>[x,-1,29.9]));
       instances(g,block(4.5,.6,1),brass,ports.map(x=>[x,-2.2,30.4]));
     }
-    const lampX=type==='drives' ? [-20,7,34] : ports;
-    d.lamps=instances(g,block(3,1.45,1),lumen(0xffffff),lampX.map(x=>[x+1.4,3.4,30]));
+    // The UPS shows its charge as a row of eight tall segments instead of port lamps.
+    const lampX=type==='drives' ? [-20,7,34] : type==='ups' ? makePorts(8,-47,4.6) : ports;
+    d.lamps=type==='ups' ? instances(g,block(3.3,5.2,1),lumen(0xffffff),lampX.map(x=>[x,-.4,30.2]))
+      : instances(g,block(3,1.45,1),lumen(0xffffff),lampX.map(x=>[x+1.4,3.4,30]));
+    if (type==='ups') {
+      box(g,rubber,44,9,2,-31,-.4,29.2,.9);
+      instances(g,block(1.7,5,.75),rubber,makePorts(10,14,3).map(x=>[x,0,29.8]));
+    }
     d.lamps.userData.emits=true;
     if (type==='drives') {
       const bays=[-20,7,34];
@@ -194,8 +206,9 @@ export function createScene(canvas, onFailure, reduced) {
   const firewall=unit('Firewall',3,[-42,-29,-16],'vents');
   const nvr=unit('NVR · CCTV',-14,[-48,-37],'drives');
   const pabx=unit('PABX',-31,makePorts(7,-43,10));
-  box(rig,shell,130,5,67,0,-42,-1,1.5);
-  instances(rig,block(3,85,3,.5),steel,[[-61,0,-26],[61,0,-26],[-61,0,24],[61,0,24]]);
+  const ups=unit('UPS · battery backup',-48,[],'ups');
+  box(rig,shell,130,5,67,0,-59,-1,1.5);
+  instances(rig,block(3,102,3,.5),steel,[[-61,-8.5,-26],[61,-8.5,-26],[-61,-8.5,24],[61,-8.5,24]]);
   const lidVents=[];
   for(let row=0;row<3;row++) for(let i=0;i<13;i++) lidVents.push([-43+i*3.4,7,-15+row*6]);
   instances(router.group,block(1.3,.45,4.4),rubber,lidVents);
@@ -244,8 +257,9 @@ export function createScene(canvas, onFailure, reduced) {
   for (const [unit,indices] of [[router,[0,1,2,3]],[core,[0,1,2,3,4,6,7,8]],
       [firewall,[0]],[nvr,[0,1]],[pabx,[1]]]) {
     const plugs=indices.map(i=>[unit.ports[i].x,-1,32.1]);
-    instances(unit.group,block(5.6,3.8,4.0,.5),rubber,plugs);
-    instances(unit.group,block(3.3,.55,2.6),steel,plugs.map(([x,y,z])=>[x,y+1.9,z]));
+    const boots=instances(unit.group,block(5.6,3.8,4.0,.5),rubber,plugs);
+    const clips=instances(unit.group,block(3.3,.55,2.6),steel,plugs.map(([x,y,z])=>[x,y+1.9,z]));
+    if (unit===router) router.plugs=[[boots,0],[clips,1.9]];
   }
 
   // A single shadow under the open rack anchors the suspended assembly.
@@ -262,7 +276,7 @@ export function createScene(canvas, onFailure, reduced) {
   const shadow=mesh(rig,new THREE.PlaneGeometry(183,116),new THREE.MeshBasicMaterial({
     map:radial([[0,'rgba(0,0,0,.84)'],[.52,'rgba(0,0,0,.47)'],[1,'transparent']]),
     transparent:true,depthWrite:false
-  }),0,-47,0);
+  }),0,-64,0);
   shadow.rotation.x=-Math.PI/2;
 
   const paths=[];
@@ -284,7 +298,7 @@ export function createScene(canvas, onFailure, reduced) {
     const tracerCurve=new THREE.CatmullRomCurve3(points.map(p=>p.clone().add(V(0,1.45,0))));
     const tracer=mesh(group,new THREE.TubeGeometry(tracerCurve,segments,.42,6,false),stripe);
     tracer.userData.emits=true;
-    const beads=Array.from({length:wan===1 ? 3 : 2},()=>{
+    const beads=Array.from({length:wan>=0 ? 4 : 2},()=>{
       const bead=mesh(group,beadGeometry,pulse);
       bead.userData.emits=true;
       const halo=new THREE.Sprite(haloMaterial);
@@ -292,7 +306,19 @@ export function createScene(canvas, onFailure, reduced) {
       bead.add(halo);
       return bead;
     });
-    paths.push({group,curve,sleeve,tracer,segments,sides,beads,stage,wan,endpoint,color});
+    // Uplinks can be pulled: an unseen wide sleeve makes them easy to hit, and a loose plug rides the cut end.
+    let grip=null, plug=null;
+    if (wan>=0) {
+      grip=mesh(group,new THREE.TubeGeometry(curve,20,7,5,false),new THREE.MeshBasicMaterial({visible:false}));
+      grip.userData.emits=true;
+      grip.userData.wan=wan;
+      plug=new THREE.Group();
+      box(plug,rubber,5.6,3.8,6,0,0,0,.5);
+      box(plug,steel,3.3,.55,2.6,0,1.9,-1);
+      plug.visible=false;
+      group.add(plug);
+    }
+    paths.push({group,curve,sleeve,tracer,segments,sides,beads,stage,wan,endpoint,color,grip,plug});
   }
   for(let i=0;i<3;i++) {
     const end=router.ports[i];
@@ -327,6 +353,133 @@ export function createScene(canvas, onFailure, reduced) {
   let gesture=null, yawSpeed=0, pitchSpeed=0, releasedAt=-Infinity;
   let pinned=null, pinTimer=0, suppressClick=false;
   let useBloom=false, bloomFailed=false, slowPhone=false, slowFrames=0;
+
+  // Visitor-driven incidents: pull an uplink, cut the mains, or launch an attack.
+  // Each one reports to the page so the terminal narrates what the rack is doing.
+  const red=0xff5a45;
+  const unplugged=[false,false,false], pull=[0,0,0], seated=[true,true,true];
+  const grips=paths.filter(p=>p.grip).map(p=>p.grip);
+  const zero=new THREE.Matrix4().makeScale(0,0,0), place=new THREE.Matrix4();
+  const tangent=V(0,0,0), into=V(0,0,-1);
+  let touched=false, wasAuto=false, step=1;
+  let mainsCut=false, dark=0, cutFor=0, poeNote=false;
+  let attackAt=-1, charge=1;
+  const state=()=>({down:[...unplugged], offline:unplugged.every(Boolean), power:mainsCut, attacking:attackAt>=0});
+  const say=(prompt,text,outcome)=>emit?.(prompt,text,state(),outcome);
+  const takeOver=()=>{ touched=true; wasAuto=false; };
+  function setWan(i,value) {
+    takeOver();
+    unplugged[i]=value;
+    const up=[0,1,2].filter(n=>!unplugged[n]).map(n=>'wan'+(n+1));
+    say('net› ',value ? (up.length ? `wan${i+1} unplugged → traffic on ${up.join(', ')}` : 'all uplinks down · office offline')
+      : `wan${i+1} back · ${up.length} of 3 links up`,value ? (up.length ? 'failover' : 'offline') : undefined);
+    requestFrame();
+  }
+  function unplugNext() {
+    const i=unplugged.indexOf(false);
+    if (i>=0) { setWan(i,true); return; }
+    takeOver();
+    unplugged.fill(false);
+    say('net› ','links plugged back · 3 of 3 up');
+    requestFrame();
+  }
+  function togglePower() {
+    takeOver();
+    mainsCut=!mainsCut;
+    cutFor=0;
+    if (mainsCut) {
+      say('pwr› ','mains lost → rack running on UPS','ups');
+      if (reduced.matches) say('pwr› ','PoE keeps Wi-Fi and cameras up');
+      else poeNote=true;
+    } else say('pwr› ','mains restored · battery recharging');
+    requestFrame();
+  }
+  // Hostile packets. Each attack ends at the control that stops it.
+  const hostile=lumen(red,6);
+  const glare=radial([[0,'#fff1ec'],[.25,'rgba(255,90,69,.45)'],[1,'transparent']]);
+  const attacks={
+    scan:[{legs:w=>[[w,0,1,1.3]], at:0, stop:[router], line:'port scan → dropped at the edge'}],
+    // The mail gets in and one password leaks; the sign-in that follows dies outside, at MFA.
+    phish:[
+      {legs:w=>[[w,0,1,1.1],[3,0,1,.5]], at:0, stop:[core], line:'phishing mail got one password'},
+      {legs:w=>[[3,1,0,.5],[w,1,.1,1.2]], at:2.3, stop:[], line:'stolen login → stopped by MFA'}
+    ],
+    rogue:[{legs:()=>[[8,1,.42,1.3]], at:0, stop:[ap1,core], line:'rogue device → held in guest VLAN'}]
+  };
+  const shots=[0,1].map(()=>{
+    const shot=mesh(rig,beadGeometry,hostile);
+    shot.scale.setScalar(1.6);
+    shot.userData.emits=true;
+    shot.visible=false;
+    const flare=new THREE.Sprite(new THREE.SpriteMaterial({map:glare,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    flare.visible=false;
+    rig.add(flare);
+    return {mesh:shot,flare};
+  });
+  let raid=[], raidName='', raidEnd=0;
+  function attack(name) {
+    const plan=attacks[name];
+    if (!plan || attackAt>=0 || unplugged.every(Boolean)) return;
+    takeOver();
+    if (reduced.matches) {
+      for (const p of plan) say('ids› ',p.line);
+      say('','',name);
+      return;
+    }
+    const up=unplugged.indexOf(false);
+    raid=plan.map(p=>{
+      const route=p.legs(up);
+      return {...p, route, total:route.reduce((sum,leg)=>sum+leg[3],0), done:false};
+    });
+    raidName=name;
+    raidEnd=Math.max(...raid.map(p=>p.at+p.total))+1;
+    attackAt=0;
+    say('ids› ','threat detected');
+    requestFrame();
+  }
+  function assault(dt) {
+    if (attackAt<0) return;
+    attackAt+=dt;
+    raid.forEach((p,i)=>{
+      const shot=shots[i], t=attackAt-p.at;
+      let run=0, riding=false;
+      if (t>=0) for (const [path,from,to,span] of p.route) {
+        if (t<run+span) {
+          paths[path].curve.getPointAt(from+(to-from)*(t-run)/span,shot.mesh.position);
+          riding=true;
+          break;
+        }
+        run+=span;
+      }
+      shot.mesh.visible=riding;
+      if (t>=0 && !riding && !p.done) {
+        p.done=true;
+        for (const d of p.stop) d.alert=1;
+        say('ids› ',p.line);
+      }
+      const fade=p.done ? (t-p.total)/.55 : 0;
+      shot.flare.visible=riding || (p.done && fade<1);
+      if (shot.flare.visible) {
+        shot.flare.position.copy(shot.mesh.position);
+        shot.flare.scale.setScalar(riding ? 12 : 12+50*fade);
+        shot.flare.material.opacity=riding ? 1 : 1-fade;
+      }
+    });
+    if (attackAt>raidEnd) {
+      attackAt=-1;
+      for (const shot of shots) shot.mesh.visible=shot.flare.visible=false;
+      say('','',raidName);
+    }
+  }
+  function wanAt(x,y,rect) {
+    if (time<INTRO) return -1;
+    pointer.set(2*x/rect.width-1,1-2*y/rect.height);
+    ray.setFromCamera(pointer,camera);
+    const hit=ray.intersectObjects(grips,false)[0];
+    if (!hit) return -1;
+    const solid=ray.intersectObjects(pickables.filter(group=>group.visible),true)[0];
+    return solid && solid.distance<hit.distance ? -1 : hit.object.userData.wan;
+  }
   function resize() {
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if (!w || !h || lost) return;
@@ -363,9 +516,10 @@ export function createScene(canvas, onFailure, reduced) {
   }
   function pick() {
     hover=null;
+    canvas.style.cursor='';
     if (gesture?.dragging || (!hitPoint && !pinned)) { label.hidden=true; return; }
     const rect=canvas.getBoundingClientRect();
-    let x,y;
+    let x,y,text=null;
     if (pinned && pinned.device.group.visible) {
       hover=pinned.device;
       anchor.copy(pinned.point).applyMatrix4(hover.group.matrixWorld).project(camera);
@@ -374,10 +528,15 @@ export function createScene(canvas, onFailure, reduced) {
     } else if (hitPoint && !phone.matches && fine.matches && time>=INTRO) {
       x=hitPoint.x-rect.left;
       y=hitPoint.y-rect.top;
-      hover=deviceAt(x,y,rect)?.device;
+      const w=wanAt(x,y,rect);
+      if (w>=0) {
+        text=`Internet link ${w+1} · click to ${unplugged[w] ? 'plug in' : 'unplug'}`;
+        canvas.style.cursor='pointer';
+      } else hover=deviceAt(x,y,rect)?.device;
     }
-    if (!hover) { label.hidden=true; return; }
-    if (label.textContent!==hover.name) label.textContent=hover.name;
+    if (!hover && !text) { label.hidden=true; return; }
+    text ??= hover.name;
+    if (label.textContent!==text) label.textContent=text;
     label.hidden=false;
     label.style.left=clamp(x+12,4,rect.width-label.offsetWidth-4)+'px';
     label.style.top=clamp(y-32,4,rect.height-label.offsetHeight-4)+'px';
@@ -454,7 +613,9 @@ export function createScene(canvas, onFailure, reduced) {
     const rect=canvas.getBoundingClientRect();
     if (gesture.tap) {
       clearPin();
-      pinned=deviceAt(e.clientX-rect.left,e.clientY-rect.top,rect);
+      const x=e.clientX-rect.left, y=e.clientY-rect.top, w=wanAt(x,y,rect);
+      if (w>=0) setWan(w,!unplugged[w]);
+      else pinned=deviceAt(x,y,rect);
       if (pinned) pinTimer=setTimeout(()=>{ clearPin(); requestFrame(); },2000);
     }
     const coast=reduced.matches ? 0 : Math.exp(-Math.max(0,e.timeStamp-gesture.time)/55);
@@ -494,16 +655,44 @@ export function createScene(canvas, onFailure, reduced) {
   }
   function power() {
     const idle=Math.max(0,time-INTRO);
-    const fail=idle%10>=6 && idle%10<8.3;
+    // Until the visitor takes over, the first uplink flaps on its own to show the failover.
+    const auto=!touched && idle%10>=6 && idle%10<8.3;
+    if (auto!==wasAuto) {
+      wasAuto=auto;
+      say('net› ',auto ? 'wan1 flapped → failover to wan2' : 'wan1 stable · 3 of 3 links up');
+    }
+    const down=i=>unplugged[i] || (auto && i===0);
+    const gone=[0,1,2].filter(down).length, offline=gone===3;
+    for (let i=0;i<3;i++) {
+      pull[i]+=((unplugged[i] ? 1 : 0)-pull[i])*step;
+      const inPort=pull[i]<.04;
+      if (inPort!==seated[i]) {
+        seated[i]=inPort;
+        for (const [part,lift] of router.plugs) {
+          part.setMatrixAt(i,inPort ? place.makeTranslation(router.ports[i].x,-1+lift,32.1) : zero);
+          part.instanceMatrix.needsUpdate=true;
+        }
+      }
+    }
     racks.forEach((d,i)=>{
       const seat=1-smooth(time,.06+i*.09,.86+i*.09);
       d.group.position.set(d.home.x,d.home.y+seat*(18+i*2),d.home.z+seat*(40+i*7));
       const supply=smooth(time,1.26+i*.13,1.45+i*.13);
       for(let j=0;j<d.lamps.count;j++) {
-        const down=d===router && j===0 && fail;
-        lampColor.setHex(down ? 0xe35645 : j===0 && d===router ? gold : 0x8ce4ca);
+        if (d===ups) {
+          // Steady teal on mains; amber and draining on battery, with the last segment pulsing.
+          const lit=Math.ceil(charge*8-.001);
+          const level=j>=lit ? .05 : mainsCut && j===lit-1 ? 1.2+2.2*Math.abs(Math.sin(idle*5)) : 2.6;
+          lampColor.setHex(mainsCut ? 0xe0a030 : 0x8ce4ca).multiplyScalar(.025+supply*level);
+          d.lamps.setColorAt(j,lampColor);
+          continue;
+        }
+        const dead=d===router && j<3 && down(j);
+        const starved=d===router && j===3 && offline;
+        const alarm=d.alert>.08;
+        lampColor.setHex(alarm ? red : dead ? 0xe35645 : starved ? 0xe0a030 : j===0 && d===router ? gold : 0x8ce4ca);
         const blink=.60+.40*Math.pow(Math.cos(idle*(2+j*.15)+j),6);
-        lampColor.multiplyScalar(.025+supply*(down ? 1.45 : 3.9*blink));
+        lampColor.multiplyScalar(.025+supply*(alarm ? 1+3.4*d.alert : dead || starved ? 1.45 : 3.9*blink));
         d.lamps.setColorAt(j,lampColor);
       }
       d.lamps.instanceColor.needsUpdate=true;
@@ -514,18 +703,30 @@ export function createScene(canvas, onFailure, reduced) {
       const start=1.36+p.stage*.18;
       const on=smooth(time,start,start+.58);
       const laid=smooth(time,1.20,1.49);
-      p.sleeve.geometry.setDrawRange(0,Math.ceil(laid*p.segments)*p.sides*6);
-      p.tracer.geometry.setDrawRange(0,Math.ceil(on*p.segments)*6*6);
-      const down=fail && p.wan===0;
-      tracerColor.setHex(p.color).multiplyScalar(down ? .14 : 2.85);
+      // A pulled uplink is drawn short of its port, with the loose plug at the cut end.
+      const cut=p.wan<0 ? 1 : 1-.2*pull[p.wan];
+      p.sleeve.geometry.setDrawRange(0,Math.ceil(laid*cut*p.segments)*p.sides*6);
+      p.tracer.geometry.setDrawRange(0,Math.ceil(on*cut*p.segments)*6*6);
+      if (p.plug) {
+        p.plug.visible=cut<.995;
+        if (p.plug.visible) {
+          p.curve.getPointAt(cut,p.plug.position);
+          p.curve.getTangentAt(cut,tangent);
+          p.plug.quaternion.setFromUnitVectors(into,tangent);
+        }
+      }
+      const dead=p.wan>=0 && down(p.wan);
+      const starved=offline && p.stage===1;
+      tracerColor.setHex(p.color).multiplyScalar(dead ? .14 : starved ? .5 : 2.85);
       p.tracer.material.color.copy(tracerColor);
-      const count=(phone.matches ? 1 : 2)+(fail && p.wan===1 ? 1 : 0);
+      // Surviving uplinks carry the traffic of the ones that dropped. The added beads sit
+      // between the regular ones, so a bead already in flight never shifts.
+      const base=phone.matches ? 1 : 2;
+      const count=dead || starved ? 0 : base+(p.wan>=0 ? Math.min(gone,p.beads.length-base) : 0);
       p.beads.forEach((bead,i)=>{
-        bead.visible=!down && i<count && time>=INTRO;
+        bead.visible=i<count && time>=INTRO;
         if (bead.visible) {
-          // Switching links adds an independent flow without shifting a bead already in flight.
-          const baseCount=phone.matches ? 1 : 2;
-          const progress=i===baseCount ? (idle%10-6)*.43 : idle*.28+i/baseCount+index*.17;
+          const progress=idle*.28+(i<base ? i/base : (i-base+.5)/base)+index*.17;
           p.curve.getPointAt(progress%1,bead.position);
         }
       });
@@ -544,6 +745,19 @@ export function createScene(canvas, onFailure, reduced) {
     if (reduced.matches) time=INTRO;
     else time+=dt;
     turn(dt,now);
+    step=reduced.matches ? 1 : 1-Math.exp(-dt*9);
+    dark+=((mainsCut ? 1 : 0)-dark)*(reduced.matches ? 1 : 1-Math.exp(-dt*5));
+    key.intensity=2.75*(1-.94*dark);
+    rim.intensity=2.1*(1-.72*dark);
+    sky.intensity=1.05*(1-.9*dark);
+    for (const material of mats) material.envMapIntensity=.83*(1-.9*dark);
+    if (mainsCut && !reduced.matches) {
+      cutFor+=dt;
+      if (poeNote && cutFor>1.1) { poeNote=false; say('pwr› ','PoE keeps Wi-Fi and cameras up'); }
+      if (cutFor>9) togglePower();
+    }
+    if (!reduced.matches) charge=clamp(charge+(mainsCut ? -.045 : .14)*dt,0,1);
+    assault(dt);
     const follow=1-Math.exp(-dt*7);
     if (reduced.matches) {
       orbitX=orbitY=arc=0;
@@ -567,8 +781,13 @@ export function createScene(canvas, onFailure, reduced) {
     power();
     rig.updateMatrixWorld(true);
     pick();
-    for (const d of devices) for (const material of d.trim) {
-      material.emissiveIntensity+=((d===hover ? .94 : 0)-material.emissiveIntensity)*(reduced.matches ? 1 : follow);
+    for (const d of devices) {
+      d.alert=(d.alert || 0)*Math.exp(-dt*1.7);
+      const glow=Math.max(d===hover ? .94 : 0,d.alert*2.4);
+      for (const material of d.trim) {
+        material.emissive.setHex(d.alert>.03 ? red : teal);
+        material.emissiveIntensity+=(glow-material.emissiveIntensity)*(reduced.matches ? 1 : follow);
+      }
     }
     renderer.toneMappingExposure=1.04*(.035+.965*smooth(time,0,1.25));
     if (useBloom) {
@@ -620,6 +839,10 @@ export function createScene(canvas, onFailure, reduced) {
   return {
     activate(value) { if(value!==active) { active=value; schedule(); } },
     tilt(x,y) { aimX=x; aimY=y; },
-    scroll(value) { scroll=value; }
+    scroll(value) { scroll=value; },
+    unplug: unplugNext,
+    power: togglePower,
+    attack,
+    state
   };
 }
